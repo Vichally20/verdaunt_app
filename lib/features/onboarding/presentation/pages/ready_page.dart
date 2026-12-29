@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:verdaunt_app/core/routes/modules/dashboard_routes.dart';
+import 'package:verdaunt_app/core/routes/modules/product_routes.dart';
+import 'package:verdaunt_app/features/products/presentation/product_args.dart';
 import 'package:verdaunt_app/core/theme/theme.dart';
 import 'package:verdaunt_app/features/onboarding/onboarding_demo.dart';
 import 'package:verdaunt_app/features/onboarding/presentation/widgets/onboarding_kit.dart';
@@ -15,7 +17,16 @@ class ReadyPage extends StatefulWidget {
 }
 
 class _ReadyPageState extends State<ReadyPage> {
-  bool _product = false;
+  bool get _product => OnboardingProgress.product;
+
+  /// Opens the real add-product flow; saving there ticks the step.
+  Future<void> _addProduct() async {
+    await Get.toNamed(
+      ProductRoutes.form,
+      arguments: const ProductFormArgs(fromOnboarding: true),
+    );
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +80,7 @@ class _ReadyPageState extends State<ReadyPage> {
                         label: 'Add',
                         icon: Icons.add_rounded,
                         small: true,
-                        onPressed: () => setState(() => _product = true),
+                        onPressed: _addProduct,
                       ),
               ),
             ],

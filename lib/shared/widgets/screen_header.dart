@@ -12,12 +12,18 @@ class ScreenHeader extends StatelessWidget {
     this.trailing,
     this.onBack,
     this.showBack = true,
+    this.backIcon = Icons.arrow_back,
+    this.backTooltip = 'Back',
   });
 
   final String? title;
   final Widget? trailing;
   final VoidCallback? onBack;
   final bool showBack;
+
+  /// Use a close icon for screens that dismiss rather than go back.
+  final IconData backIcon;
+  final String backTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +40,8 @@ class ScreenHeader extends StatelessWidget {
           children: [
             if (showBack)
               AppIconButton(
-                icon: Icons.arrow_back,
-                tooltip: 'Back',
+                icon: backIcon,
+                tooltip: backTooltip,
                 onPressed: onBack ?? Get.back,
               )
             else

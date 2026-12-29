@@ -13,10 +13,12 @@ abstract final class OnboardingProgress {
   static bool business = false;
   static bool whatsapp = false;
   static bool payout = false;
+  static bool product = false;
 
   static void reset() {
     business = false;
     whatsapp = false;
     payout = false;
+    product = false;
   }
 }

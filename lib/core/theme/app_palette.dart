@@ -127,7 +127,59 @@ class AppPalette extends ThemeExtension<AppPalette> {
   );
 
   @override
-  AppPalette copyWith() => this;
+  AppPalette copyWith({
+    Color? background,
+    Color? surfaceContainerLowest,
+    Color? surfaceContainer,
+    Color? surfaceContainerHigh,
+    Color? onSurface,
+    Color? onSurfaceVariant,
+    Color? outline,
+    Color? outlineVariant,
+    Color? graphite,
+    Color? onPrimary,
+    Color? onPrimaryContainer,
+    Color? income,
+    Color? incomeFill,
+    Color? expense,
+    Color? expenseFill,
+    Color? tertiaryFixed,
+    Color? onTertiaryFixedVariant,
+    Color? inputFocus,
+    Color? dock,
+    Color? dockSelected,
+    Color? onDockSelected,
+    Color? onDock,
+    Color? shadow,
+  }) {
+    return AppPalette(
+      background: background ?? this.background,
+      surfaceContainerLowest:
+          surfaceContainerLowest ?? this.surfaceContainerLowest,
+      surfaceContainer: surfaceContainer ?? this.surfaceContainer,
+      surfaceContainerHigh: surfaceContainerHigh ?? this.surfaceContainerHigh,
+      onSurface: onSurface ?? this.onSurface,
+      onSurfaceVariant: onSurfaceVariant ?? this.onSurfaceVariant,
+      outline: outline ?? this.outline,
+      outlineVariant: outlineVariant ?? this.outlineVariant,
+      graphite: graphite ?? this.graphite,
+      onPrimary: onPrimary ?? this.onPrimary,
+      onPrimaryContainer: onPrimaryContainer ?? this.onPrimaryContainer,
+      income: income ?? this.income,
+      incomeFill: incomeFill ?? this.incomeFill,
+      expense: expense ?? this.expense,
+      expenseFill: expenseFill ?? this.expenseFill,
+      tertiaryFixed: tertiaryFixed ?? this.tertiaryFixed,
+      onTertiaryFixedVariant:
+          onTertiaryFixedVariant ?? this.onTertiaryFixedVariant,
+      inputFocus: inputFocus ?? this.inputFocus,
+      dock: dock ?? this.dock,
+      dockSelected: dockSelected ?? this.dockSelected,
+      onDockSelected: onDockSelected ?? this.onDockSelected,
+      onDock: onDock ?? this.onDock,
+      shadow: shadow ?? this.shadow,
+    );
+  }
 
   @override
   AppPalette lerp(covariant ThemeExtension<AppPalette>? other, double t) {

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:verdaunt_app/features/inbox/domain/chat_message.dart';
+import 'package:verdaunt_app/features/inbox/domain/chat_product.dart';
 import 'package:verdaunt_app/features/inbox/presentation/pages/chat_page_args.dart';
 import 'package:verdaunt_app/features/inbox/data/crm_local_data.dart';
 import 'package:verdaunt_app/features/inbox/domain/conversation.dart';
@@ -26,6 +27,21 @@ class ChatController extends GetxController {
     accountSent.value = conversation.accountSent;
     _notifyInbox();
     _jump(animate: false);
+    if (args is ChatPageArgs && args.product != null) {
+      sendProduct(args.product!);
+    }
+  }
+
+  void sendProduct(ChatProductCard product) {
+    _push(
+      ChatMessage(
+        kind: ChatMessageKind.product,
+        text: product.name,
+        timeLabel: 'Now',
+        product: product,
+      ),
+      snippet: 'Sent ${product.name}',
+    );
   }
 
   void send(String raw) {

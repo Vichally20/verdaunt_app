@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:verdaunt_app/core/routes/app_pages.dart';
 import 'package:verdaunt_app/core/routes/modules/onboarding_routes.dart';
+import 'package:verdaunt_app/shared/shared.dart';
 
 import 'test_helpers.dart';
 
@@ -13,17 +14,30 @@ void main() {
     expect(AppPages.initial, OnboardingRoutes.welcome);
   });
 
-  testWidgets('welcome hides and shows the balance', (tester) async {
+  testWidgets('welcome shows the pitch and sign-in options', (tester) async {
     await pumpApp(tester);
 
     expect(find.text('VERDAUNT'), findsOneWidget);
+    expect(find.text('All your commerce,\nin one place.'), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
-    expect(find.textContaining('578,395'), findsOneWidget);
+    expect(find.text('Continue with Apple'), findsOneWidget);
+    expect(find.byType(BrandBackdrop), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
-    await tap(tester, find.byTooltip('Hide balance'));
-    expect(find.textContaining('578,395'), findsNothing);
-    await tap(tester, find.byTooltip('Show balance'));
-    expect(find.textContaining('578,395'), findsOneWidget);
+  testWidgets('wordmark shine sweeps, then idles between passes', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.binding.hasScheduledFrame, isTrue);
+
+    await tester.pumpAndSettle();
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('full setup reaches the dashboard', (tester) async {
@@ -50,6 +64,16 @@ void main() {
     expect(find.text("You're set, Joy"), findsOneWidget);
     expect(find.text('3 of 4 done'), findsOneWidget);
     await tapText(tester, 'Add');
+    expect(find.text('New product'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'e.g. Corduroy Jacket'),
+      'Silk Scarf',
+    );
+    await tester.enterText(find.widgetWithText(TextField, '0'), '9500');
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Save product');
+    expect(find.text('Product added'), findsOneWidget);
+    await tapText(tester, 'Done');
     expect(find.text('4 of 4 done'), findsOneWidget);
     expect(find.text('100%'), findsOneWidget);
 

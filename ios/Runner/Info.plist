@@ -10,6 +10,10 @@
 	<string>Verdaunt App</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos of your products.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Add product photos from your library.</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>

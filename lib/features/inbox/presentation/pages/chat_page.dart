@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:verdaunt_app/core/routes/modules/inbox_routes.dart';
+import 'package:verdaunt_app/core/routes/modules/product_routes.dart';
+import 'package:verdaunt_app/features/products/presentation/pages/product_share_page.dart'
+    show chatCardFor;
+import 'package:verdaunt_app/features/products/presentation/widgets/product_widgets.dart'
+    show showProductPicker;
 import 'package:verdaunt_app/core/theme/theme.dart';
 import 'package:verdaunt_app/core/utilities/money.dart';
 import 'package:verdaunt_app/features/inbox/domain/chat_message.dart';
@@ -42,8 +47,10 @@ class _ChatPageState extends State<ChatPage> {
           children: [
             _ChatHeader(conversation: conversation),
             Obx(() {
-              if (conversation.dealValue == null ||
-                  controller.dealHidden.value) {
+              // Read the observable first: Obx throws when a build reads none,
+              // which happened for chats without a deal value.
+              final hidden = controller.dealHidden.value;
+              if (conversation.dealValue == null || hidden) {
                 return const SizedBox.shrink();
               }
               return _DealCard(conversation: conversation);
@@ -65,7 +72,11 @@ class _ChatPageState extends State<ChatPage> {
               ),
             ),
             _QuickReplies(controller: controller),
-            _Composer(controller: _draft, onSend: _send),
+            _Composer(
+              controller: _draft,
+              onSend: _send,
+              onAttach: _attachProduct,
+            ),
           ],
         ),
       ),
@@ -75,6 +86,12 @@ class _ChatPageState extends State<ChatPage> {
   void _send() {
     controller.send(_draft.text);
     _draft.clear();
+  }
+
+  Future<void> _attachProduct() async {
+    final product = await showProductPicker(context);
+    if (product == null) return;
+    controller.sendProduct(chatCardFor(product));
   }
 }
 
@@ -275,7 +292,125 @@ class _MessageView extends StatelessWidget {
       ),
       ChatMessageKind.incoming => _Bubble(message: message, mine: false),
       ChatMessageKind.outgoing => _Bubble(message: message, mine: true),
+      ChatMessageKind.product => _ProductBubble(message: message),
     };
+  }
+}
+
+/// Outgoing product card: placeholder photo, name, price, stock, View.
+class _ProductBubble extends StatelessWidget {
+  const _ProductBubble({required this.message});
+
+  final ChatMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final product = message.product!;
+    final palette = context.palette;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Container(
+            width: 250,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: palette.graphite,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(22),
+                topRight: Radius.circular(22),
+                bottomLeft: Radius.circular(22),
+                bottomRight: Radius.circular(6),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: AppColors.champagne,
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                  child: const Icon(
+                    Icons.sell_outlined,
+                    size: 40,
+                    color: AppColors.outline,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        product.name,
+                        style: AppTypography.bodyLg.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: palette.onPrimary,
+                        ),
+                      ),
+                      Text(
+                        product.priceLabel,
+                        style: AppTypography.headlineMd.copyWith(
+                          fontWeight: FontWeight.w300,
+                          color: palette.onPrimary,
+                        ),
+                      ),
+                      Text(
+                        product.detail,
+                        style: AppTypography.bodySm.copyWith(
+                          color: palette.onPrimaryContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
+                  child: Material(
+                    color: palette.onPrimary.withValues(alpha: 0.12),
+                    shape: const StadiumBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => Get.toNamed(
+                        ProductRoutes.detail,
+                        arguments: product.productId,
+                      ),
+                      child: SizedBox(
+                        height: 36,
+                        child: Center(
+                          child: Text(
+                            'View product',
+                            style: AppTypography.labelLg.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: palette.onPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (message.timeLabel.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 6),
+              child: Text(
+                message.timeLabel,
+                style: AppTypography.labelSm.copyWith(
+                  color: palette.outline,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 
@@ -398,10 +533,15 @@ class _QuickReplies extends StatelessWidget {
 }
 
 class _Composer extends StatelessWidget {
-  const _Composer({required this.controller, required this.onSend});
+  const _Composer({
+    required this.controller,
+    required this.onSend,
+    required this.onAttach,
+  });
 
   final TextEditingController controller;
   final VoidCallback onSend;
+  final VoidCallback onAttach;
 
   @override
   Widget build(BuildContext context) {
@@ -414,6 +554,13 @@ class _Composer extends StatelessWidget {
       ),
       child: Row(
         children: [
+          AppIconButton(
+            icon: Icons.sell_outlined,
+            tooltip: 'Attach product',
+            size: 52,
+            onPressed: onAttach,
+          ),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: AppTextField(
               hint: 'Message',

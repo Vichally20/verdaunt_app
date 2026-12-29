@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -36,89 +38,92 @@ class OnboardingScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.margin,
-                AppSpacing.sm,
-                AppSpacing.margin,
-                0,
-              ),
-              child: SizedBox(
-                height: 44,
-                child: Row(
-                  children: [
-                    if (showBack)
-                      AppIconButton(
-                        icon: Icons.arrow_back,
-                        tooltip: 'Back',
-                        onPressed: Get.back,
-                      )
-                    else
-                      const SizedBox(width: 44),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: step == null
-                          ? const SizedBox.shrink()
-                          : StepProgress(step: step!),
-                    ),
-                    const SizedBox(width: AppSpacing.md + 44),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: ListView(
+      backgroundColor: context.palette.background,
+      body: BrandBackdrop(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.margin,
-                  AppSpacing.xl,
+                  AppSpacing.sm,
                   AppSpacing.margin,
-                  AppSpacing.lg,
+                  0,
                 ),
-                children: [
-                  if (step != null) ...[
-                    Eyebrow('Step $step of $onboardingStepCount'),
-                    const SizedBox(height: AppSpacing.gutterSm),
-                  ],
-                  Text(title, style: AppTypography.headlineLg),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      subtitle!,
-                      style: AppTypography.bodyLg.copyWith(
-                        color: context.palette.outline,
+                child: SizedBox(
+                  height: 44,
+                  child: Row(
+                    children: [
+                      if (showBack)
+                        AppIconButton(
+                          icon: Icons.arrow_back,
+                          tooltip: 'Back',
+                          onPressed: Get.back,
+                        )
+                      else
+                        const SizedBox(width: 44),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: step == null
+                            ? const SizedBox.shrink()
+                            : StepProgress(step: step!),
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.xl),
-                  ...children,
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.margin,
-                AppSpacing.sm,
-                AppSpacing.margin,
-                AppSpacing.md,
-              ),
-              child: Column(
-                children: [
-                  AppButton(
-                    label: primaryLabel,
-                    expand: true,
-                    onPressed: onPrimary,
+                      const SizedBox(width: AppSpacing.md + 44),
+                    ],
                   ),
-                  if (secondaryLabel != null) ...[
-                    const SizedBox(height: 4),
-                    AppTextLink(label: secondaryLabel!, onTap: onSecondary),
-                  ],
-                ],
+                ),
               ),
-            ),
-          ],
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.margin,
+                    AppSpacing.xl,
+                    AppSpacing.margin,
+                    AppSpacing.lg,
+                  ),
+                  children: [
+                    if (step != null) ...[
+                      Eyebrow('Step $step of $onboardingStepCount'),
+                      const SizedBox(height: AppSpacing.gutterSm),
+                    ],
+                    Text(title, style: AppTypography.headlineLg),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        subtitle!,
+                        style: AppTypography.bodyLg.copyWith(
+                          color: context.palette.outline,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.xl),
+                    ...children,
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.margin,
+                  AppSpacing.sm,
+                  AppSpacing.margin,
+                  AppSpacing.md,
+                ),
+                child: Column(
+                  children: [
+                    AppButton(
+                      label: primaryLabel,
+                      expand: true,
+                      onPressed: onPrimary,
+                    ),
+                    if (secondaryLabel != null) ...[
+                      const SizedBox(height: 4),
+                      AppTextLink(label: secondaryLabel!, onTap: onSecondary),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -154,14 +159,230 @@ class StepProgress extends StatelessWidget {
   }
 }
 
+/// "VERDAUNT" with the tracking left off the last letter, so the box ends
+/// at the T and centring is optical (the artboard's negative right margin).
+TextSpan _wordmarkSpan(TextStyle style) => TextSpan(
+  text: 'VERDAUN',
+  style: style,
+  children: const [TextSpan(text: 'T', style: TextStyle(letterSpacing: 0))],
+);
+
+/// Spaced capitals wordmark. Tracking scales with [size] (about 0.22em).
+///
+/// [glint] is the welcome centrepiece finish: a brushed graphite fill with a
+/// shine that sweeps across every few seconds, a 1px light lip and a lifted
+/// shadow. With reduce motion on, the shine holds still where the design
+/// puts it.
 class VerdauntWordmark extends StatelessWidget {
-  const VerdauntWordmark({super.key});
+  const VerdauntWordmark({super.key, this.size = 18, this.glint = false});
+
+  final double size;
+  final bool glint;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      'VERDAUNT',
-      style: AppTypography.headlineSm.copyWith(letterSpacing: 4),
+    final style = AppTypography.headlineSm.copyWith(
+      fontSize: size,
+      height: 1.2,
+      letterSpacing: size * 0.22,
+    );
+
+    return Semantics(
+      label: 'Verdaunt',
+      excludeSemantics: true,
+      child: glint
+          ? _GlintWordmark(style: style)
+          : Text.rich(_wordmarkSpan(style), maxLines: 1),
+    );
+  }
+}
+
+/// Values follow the Welcome artboard (44px wordmark); dark mode mirrors
+/// the graphite as light mineral so it still reads on the dark backdrop.
+class _GlintWordmark extends StatefulWidget {
+  const _GlintWordmark({required this.style});
+
+  final TextStyle style;
+
+  @override
+  State<_GlintWordmark> createState() => _GlintWordmarkState();
+}
+
+class _GlintWordmarkState extends State<_GlintWordmark>
+    with SingleTickerProviderStateMixin {
+  static const _sweep = Duration(milliseconds: 3000);
+  static const _firstDelay = Duration(milliseconds: 700);
+  static const _rest = Duration(milliseconds: 4000);
+
+  /// Shine centre as a fraction of the width: off the left edge to off the
+  /// right (the ellipse reaches 0.28 either side). 0.76 is the design's spot.
+  static const _from = -0.32;
+  static const _to = 1.32;
+  static const _restingCentre = 0.76;
+
+  static const _fillStops = [0.0, 0.35, 0.55, 0.72, 1.0];
+  static const _lightFill = [
+    Color(0xFF0E0E0E),
+    Color(0xFF2C2D30),
+    Color(0xFF1A1B1C),
+    Color(0xFF34363A),
+    Color(0xFF0E0E0E),
+  ];
+  static const _darkFill = [
+    Color(0xFFF4F2EE),
+    Color(0xFFCFCDC8),
+    Color(0xFFE6E4E0),
+    Color(0xFFC4C2BD),
+    Color(0xFFF4F2EE),
+  ];
+
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: _sweep,
+  )..addStatusListener(_onStatus);
+  late final Animation<double> _centre = Tween(
+    begin: _from,
+    end: _to,
+  ).chain(CurveTween(curve: Curves.easeInOutSine)).animate(_controller);
+
+  /// Pauses between sweeps run on a timer, not the ticker, so the screen
+  /// sits idle (no frames) while the shine is off the letters.
+  Timer? _next;
+  bool? _still;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.disableAnimationsOf(context);
+    if (still == _still) return;
+    _still = still;
+    _next?.cancel();
+    _next = null;
+    if (still) {
+      _controller.reset();
+    } else {
+      _schedule(_firstDelay);
+    }
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed && _still == false) {
+      _schedule(_rest);
+    }
+  }
+
+  void _schedule(Duration delay) {
+    _next = Timer(delay, () {
+      _next = null;
+      if (mounted) _controller.forward(from: 0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _next?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// CSS `linear-gradient(100deg, …)`: the gradient line runs through the
+  /// centre and spans the box's projection onto that angle.
+  static Shader _fill(Rect bounds, List<Color> colors) {
+    const angle = 100 * math.pi / 180;
+    final direction = Offset(math.sin(angle), -math.cos(angle));
+    final half =
+        (bounds.width * math.sin(angle).abs() +
+            bounds.height * math.cos(angle).abs()) /
+        2;
+    return ui.Gradient.linear(
+      bounds.center - direction * half,
+      bounds.center + direction * half,
+      colors,
+      _fillStops,
+    );
+  }
+
+  /// CSS `radial-gradient(ellipse 28% 14% at <centre> 45%, …)`: a unit
+  /// circle stretched into the ellipse by the gradient matrix.
+  static Shader _glint(Rect bounds, double centre) {
+    final matrix =
+        Matrix4.diagonal3Values(bounds.width * 0.28, bounds.height * 0.14, 1)
+          ..setTranslationRaw(
+            bounds.left + bounds.width * centre,
+            bounds.top + bounds.height * 0.45,
+            0,
+          );
+    return ui.Gradient.radial(
+      Offset.zero,
+      1,
+      const [Color(0x73FFFFFF), Color(0x1FFFFFFF), Color(0x00FFFFFF)],
+      const [0.0, 0.55, 1.0],
+      TileMode.clamp,
+      matrix.storage,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final k = (widget.style.fontSize ?? 44) / 44;
+
+    // Resolve the style the way Text does so the shadow layer lines up.
+    var resolved = DefaultTextStyle.of(context).style.merge(widget.style);
+    if (MediaQuery.boldTextOf(context)) {
+      resolved = resolved.merge(const TextStyle(fontWeight: FontWeight.bold));
+    }
+
+    final shadows = [
+      Shadow(
+        offset: Offset(0, 8 * k),
+        blurRadius: 11 * k,
+        color: dark ? const Color(0x66000000) : const Color(0x381B1C1A),
+      ),
+      Shadow(
+        offset: Offset(0, 1 * k),
+        color: dark ? const Color(0x99000000) : const Color(0xE6FFFFFF),
+      ),
+    ];
+
+    final fill = ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) => _fill(bounds, dark ? _darkFill : _lightFill),
+      child: Text.rich(
+        _wordmarkSpan(resolved.copyWith(color: Colors.white)),
+        maxLines: 1,
+      ),
+    );
+
+    return Stack(
+      children: [
+        // Shadows on their own layer so the fill gradient doesn't tint them.
+        Positioned.fill(
+          child: RichText(
+            maxLines: 1,
+            textScaler: MediaQuery.textScalerOf(context),
+            text: _wordmarkSpan(
+              resolved.copyWith(color: Colors.transparent, shadows: shadows),
+            ),
+          ),
+        ),
+        // Shine composited atop the glyphs only, over the base fill: off the
+        // letters between sweeps, parked at the design's spot when still.
+        RepaintBoundary(
+          child: AnimatedBuilder(
+            animation: _centre,
+            child: fill,
+            builder: (context, child) {
+              final centre = _still == true ? _restingCentre : _centre.value;
+              return ShaderMask(
+                blendMode: BlendMode.srcATop,
+                shaderCallback: (bounds) => _glint(bounds, centre),
+                child: child,
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
